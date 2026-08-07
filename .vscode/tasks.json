@@ -15,7 +15,7 @@
                 "docs"
             ],
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "${workspaceFolder}/server"
             },
             "presentation": {
                 "reveal": "silent",
