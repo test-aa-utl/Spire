@@ -1,0 +1,58 @@
+# ── Binaries ──
+__debug_bin*
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# ── Test ──
+*.test
+*.out
+
+# ── Go ──
+go.work
+go.work.sum
+vendor/
+server/build/
+
+# ── Flutter / Dart ──
+.dart_tool/
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.iml
+*.ipr
+*.iws
+
+# ── IDE ──
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ── Environment ──
+.env
+.env.local
+.env.*.local
+
+# ── Logs ──
+*.log
+logs/
+
+# ── Coverage ──
+coverage/
+*.coverprofile
+
+# --- storage ---
+storage/
