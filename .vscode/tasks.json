@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Generate Swagger Docs",
+            "type": "shell",
+            "command": "swag",
+            "args": [
+                "init",
+                "--parseDependency",
+                "--parseInternal",
+                "--generalInfo",
+                "internal/router/router.go",
+                "--output",
+                "docs"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

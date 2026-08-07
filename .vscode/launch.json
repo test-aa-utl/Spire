@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Server",
+            "type": "go",
+            "request": "launch",
+            "mode": "debug",
+            "program": "${workspaceFolder}/cmd/server/main.go",
+            "cwd": "${workspaceFolder}",
+            "output": "${workspaceFolder}/build/__debug_bin.exe",
+            "env": {},
+            "args": [],
+            "showLog": true,
+            "preLaunchTask": "Generate Swagger Docs"
+        }
+    ]
+}
