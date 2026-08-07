@@ -3,8 +3,8 @@ package service
 import (
 	"errors"
 
-	dto "github.com/hua/bil_little/internal/dtos"
-	"github.com/hua/bil_little/internal/repository"
+	dto "github.com/test-aa-utl/Spire/internal/dtos"
+	"github.com/test-aa-utl/Spire/internal/repository"
 )
 
 type UserService struct {

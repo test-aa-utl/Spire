@@ -4,12 +4,12 @@ import (
 	"errors"
 	"time"
 
-	config "github.com/hua/bil_little/internal/configs"
-	dto "github.com/hua/bil_little/internal/dtos"
-	model "github.com/hua/bil_little/internal/models"
-	"github.com/hua/bil_little/internal/repository"
-	"github.com/hua/bil_little/internal/utils"
-	"github.com/hua/bil_little/pkg/database"
+	config "github.com/test-aa-utl/Spire/internal/configs"
+	dto "github.com/test-aa-utl/Spire/internal/dtos"
+	model "github.com/test-aa-utl/Spire/internal/models"
+	"github.com/test-aa-utl/Spire/internal/repository"
+	"github.com/test-aa-utl/Spire/internal/utils"
+	"github.com/test-aa-utl/Spire/pkg/database"
 
 	"golang.org/x/crypto/bcrypt"
 )

@@ -1,15 +1,15 @@
 package router
 
 import (
-	"github.com/hua/bil_little/internal/handler"
-	"github.com/hua/bil_little/internal/middleware"
-	"github.com/hua/bil_little/pkg/logger"
+	"github.com/test-aa-utl/Spire/internal/handler"
+	"github.com/test-aa-utl/Spire/internal/middleware"
+	"github.com/test-aa-utl/Spire/pkg/logger"
 
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 
-	_ "github.com/hua/bil_little/docs"
+	_ "github.com/test-aa-utl/Spire/docs"
 )
 
 // @title API

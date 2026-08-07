@@ -3,8 +3,8 @@ package repository
 import (
 	"fmt"
 
-	model "github.com/hua/bil_little/internal/models"
-	"github.com/hua/bil_little/pkg/database"
+	model "github.com/test-aa-utl/Spire/internal/models"
+	"github.com/test-aa-utl/Spire/pkg/database"
 
 	"gorm.io/gorm"
 )

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	config "github.com/hua/bil_little/internal/configs"
-	"github.com/hua/bil_little/pkg/logger"
+	config "github.com/test-aa-utl/Spire/internal/configs"
+	"github.com/test-aa-utl/Spire/pkg/logger"
 
 	"github.com/go-redis/redis/v8"
 )

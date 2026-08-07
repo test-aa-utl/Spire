@@ -3,9 +3,9 @@ package database
 import (
 	"fmt"
 
-	config "github.com/hua/bil_little/internal/configs"
-	model "github.com/hua/bil_little/internal/models"
-	"github.com/hua/bil_little/pkg/logger"
+	config "github.com/test-aa-utl/Spire/internal/configs"
+	model "github.com/test-aa-utl/Spire/internal/models"
+	"github.com/test-aa-utl/Spire/pkg/logger"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"

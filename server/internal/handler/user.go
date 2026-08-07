@@ -1,9 +1,9 @@
 package handler
 
 import (
-	"github.com/hua/bil_little/internal/service"
-	"github.com/hua/bil_little/internal/utils"
-	"github.com/hua/bil_little/pkg/logger"
+	"github.com/test-aa-utl/Spire/internal/service"
+	"github.com/test-aa-utl/Spire/internal/utils"
+	"github.com/test-aa-utl/Spire/pkg/logger"
 
 	"github.com/gin-gonic/gin"
 )

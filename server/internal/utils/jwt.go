@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	config "github.com/hua/bil_little/internal/configs"
+	config "github.com/test-aa-utl/Spire/internal/configs"
 
 	"github.com/golang-jwt/jwt/v5"
 )
