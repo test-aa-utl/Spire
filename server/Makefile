@@ -3,28 +3,41 @@
 BINARY_NAME=server
 BUILD_DIR=build
 
-# Windows 下加 .exe 后缀
 ifeq ($(OS),Windows_NT)
-	BINARY=$(BUILD_DIR)/$(BINARY_NAME).exe
+	MKDIR=if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+	RM=cmd /c "if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)"
 else
-	BINARY=$(BUILD_DIR)/$(BINARY_NAME)
+	MKDIR=mkdir -p $(BUILD_DIR)
+	RM=rm -rf $(BUILD_DIR)
 endif
 
-.PHONY: build run clean test swagger
+.PHONY: build build-linux build-win run clean test swagger
 
-## build: 编译到 build/ 目录
+## build: 编译（当前平台）
 build:
-	@mkdir -p $(BUILD_DIR)
-	go build -o $(BINARY) ./cmd/server/main.go
-	@echo "→ $(BINARY)"
+	$(MKDIR)
+	go build -o $(BUILD_DIR)/$(BINARY_NAME)$(if $(findstring Windows_NT,$(OS)),.exe,) ./cmd/server/main.go
+	@echo "→ $(BUILD_DIR)/$(BINARY_NAME)$(if $(findstring Windows_NT,$(OS)),.exe,)"
+
+## build-linux: 交叉编译 Linux 版本
+build-linux:
+	$(MKDIR)
+	GOOS=linux GOARCH=amd64 go build -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/server/main.go
+	@echo "→ $(BUILD_DIR)/$(BINARY_NAME) (linux/amd64)"
+
+## build-win: 交叉编译 Windows 版本
+build-win:
+	$(MKDIR)
+	GOOS=windows GOARCH=amd64 go build -o $(BUILD_DIR)/$(BINARY_NAME).exe ./cmd/server/main.go
+	@echo "→ $(BUILD_DIR)/$(BINARY_NAME).exe (windows/amd64)"
 
 ## run: 编译并运行
 run: build
-	./server/$(BINARY)
+	./$(BUILD_DIR)/$(BINARY_NAME)$(if $(findstring Windows_NT,$(OS)),.exe,)
 
 ## clean: 清理构建产物
 clean:
-	rm -rf $(BUILD_DIR)
+	$(RM)
 
 ## test: 运行测试
 test:
