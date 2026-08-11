@@ -1,6 +1,7 @@
 package router
 
 import (
+	config "github.com/test-aa-utl/Spire/internal/configs"
 	"github.com/test-aa-utl/Spire/internal/handler"
 	"github.com/test-aa-utl/Spire/internal/middleware"
 	"github.com/test-aa-utl/Spire/pkg/logger"
@@ -31,12 +32,16 @@ func SetupRouter() *gin.Engine {
 
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
+	// 静态文件服务 — 上传的视频可通过 /uploads 路径访问
+	r.Static("/uploads", config.AppConfig.Upload.Dir)
+
 	// 健康检查
 	r.GET("/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "ok"}) })
 
 	// 初始化 handlers
 	authHandler := handler.NewAuthHandler()
 	userHandler := handler.NewUserHandler()
+ 	videoHandler := handler.NewVideoHandler()
 
 	// API 路由组
 	api := r.Group("/api/v1")
@@ -46,6 +51,8 @@ func SetupRouter() *gin.Engine {
 
 		// 需要认证的路由
 		setupProtectedRoutes(api, authHandler, userHandler)
+
+		setupVideoProtectedRoutes(api, videoHandler)
 	}
 
 	return r
@@ -68,5 +75,14 @@ func setupProtectedRoutes(api *gin.RouterGroup, authHandler *handler.AuthHandler
 	{
 		protected.GET("/profile", userHandler.GetProfile)
 		protected.POST("/logout", authHandler.Logout)
+	}
+}
+
+// setupVideoProtectedRoutes 设置需要认证的视频路由
+func setupVideoProtectedRoutes(api *gin.RouterGroup, videoHandler *handler.VideoHandler) {
+	protected := api.Group("/video")
+	protected.Use(middleware.AuthMiddleware())
+	{
+		protected.POST("/upoload", videoHandler.Upoload)
 	}
 }

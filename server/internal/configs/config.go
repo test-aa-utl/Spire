@@ -16,6 +16,7 @@ type Config struct {
 	Redis    RedisConfig
 	JWT      JWTConfig
 	Log      LogConfig
+	Upload   UploadConfig
 }
 
 // ServerConfig 服务器配置
@@ -54,6 +55,12 @@ type LogConfig struct {
 	MaxAge int    // 保留天数
 }
 
+// UploadConfig 上传配置
+type UploadConfig struct {
+	Dir     string // 上传文件存储目录
+	MaxSize int64  // 单文件最大大小（MB）
+}
+
 var AppConfig *Config
 
 // 初始化配置
@@ -74,6 +81,7 @@ func InitConfig() {
 	accessExpire, _ := strconv.Atoi(getEnv("ACCESS_TOKEN_EXPIRE", "15"))
 	refreshExpire, _ := strconv.Atoi(getEnv("REFRESH_TOKEN_EXPIRE", "720"))
 	logMaxAge, _ := strconv.Atoi(getEnv("LOG_MAX_AGE", "30"))
+	uploadMaxSize, _ := strconv.ParseInt(getEnv("UPLOAD_MAX_SIZE", "500"), 10, 64)
 
 	AppConfig = &Config{
 		Server: ServerConfig{
@@ -101,6 +109,10 @@ func InitConfig() {
 			Level:  getEnv("LOG_LEVEL", "info"),
 			Dir:    getEnv("LOG_DIR", "logs"),
 			MaxAge: logMaxAge,
+		},
+		Upload: UploadConfig{
+			Dir:     getEnv("UPLOAD_DIR", "uploads"),
+			MaxSize: uploadMaxSize,
 		},
 	}
 

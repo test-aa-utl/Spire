@@ -56,3 +56,6 @@ coverage/
 
 # --- storage ---
 storage/
+
+# 其他文件
+uploads/

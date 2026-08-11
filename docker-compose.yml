@@ -1,0 +1,123 @@
+# ── H Docker Compose ──
+# 启动: docker-compose up -d
+# 停止: docker-compose down
+# 重建 server: docker-compose up -d --build server
+
+services:
+  # ==================== MySQL ====================
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      TZ: Asia/Shanghai
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - h-net
+
+  # ==================== Redis ====================
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - h-net
+      
+  # ==================== Elasticsearch ====================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m  # 内存限制，小内存服务器必备
+      - xpack.security.enabled=false    # 关闭安全认证（开发环境）
+      - xpack.security.enrollment.enabled=false
+      - ingest.geoip.downloader.enabled=false  # 关闭 GeoIP 下载
+      - cluster.routing.allocation.disk.threshold_enabled=false  # 禁用磁盘阈值检查
+      - network.host=0.0.0.0
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - h-net
+      
+  # ==================== Go Server ====================
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: "${SERVER_PORT}"
+      DB_HOST: mysql
+      DB_PORT: "${DB_PORT}"
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      REDIS_HOST: redis
+      REDIS_PORT: "${REDIS_PORT}"
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_DB: "${REDIS_DB}"
+      ES_ADDRESS: "http://elasticsearch:9200"
+      ES_USERNAME: "${ES_USERNAME}"
+      ES_PASSWORD: "${ES_PASSWORD}"
+      JWT_SECRET: ${JWT_SECRET}
+      ACCESS_TOKEN_EXPIRE: "${ACCESS_TOKEN_EXPIRE}"
+      REFRESH_TOKEN_EXPIRE: "${REFRESH_TOKEN_EXPIRE}"
+    volumes:
+      - server_storage:/app/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - h-net
+
+# ==================== 持久化存储 ====================
+volumes:
+  mysql_data:
+  redis_data:
+  server_storage:
+  es_data:  # ES 数据卷
+
+# ==================== 内部网络 ====================
+networks:
+  h-net:
+    driver: bridge
