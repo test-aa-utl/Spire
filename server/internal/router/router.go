@@ -41,7 +41,8 @@ func SetupRouter() *gin.Engine {
 	// 初始化 handlers
 	authHandler := handler.NewAuthHandler()
 	userHandler := handler.NewUserHandler()
- 	videoHandler := handler.NewVideoHandler()
+	videoHandler := handler.NewVideoHandler()
+	feedHandler := handler.NewFeedHandler()
 
 	// API 路由组
 	api := r.Group("/api/v1")
@@ -52,7 +53,7 @@ func SetupRouter() *gin.Engine {
 		// 需要认证的路由
 		setupProtectedRoutes(api, authHandler, userHandler)
 
-		setupVideoProtectedRoutes(api, videoHandler)
+		setupVideoRoutes(api, videoHandler, feedHandler)
 	}
 
 	return r
@@ -78,11 +79,16 @@ func setupProtectedRoutes(api *gin.RouterGroup, authHandler *handler.AuthHandler
 	}
 }
 
-// setupVideoProtectedRoutes 设置需要认证的视频路由
-func setupVideoProtectedRoutes(api *gin.RouterGroup, videoHandler *handler.VideoHandler) {
-	protected := api.Group("/video")
-	protected.Use(middleware.AuthMiddleware())
+// setupVideoRoutes 设置视频相关路由
+func setupVideoRoutes(api *gin.RouterGroup, videoHandler *handler.VideoHandler, feedHandler *handler.FeedHandler) {
+	// 首页推送（公开）
+	feed := api.Group("/feed")
+	feed.POST("/hot", feedHandler.Hot)
+
+	// 视频相关操作（需认证）
+	video := api.Group("/video")
+	video.Use(middleware.AuthMiddleware())
 	{
-		protected.POST("/upoload", videoHandler.Upoload)
+		video.POST("/upoload", videoHandler.Upoload)
 	}
 }

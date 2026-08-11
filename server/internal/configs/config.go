@@ -21,7 +21,8 @@ type Config struct {
 
 // ServerConfig 服务器配置
 type ServerConfig struct {
-	Port string
+	Port    string
+	BaseURL string
 }
 
 // DatabaseConfig 数据库配置
@@ -85,7 +86,8 @@ func InitConfig() {
 
 	AppConfig = &Config{
 		Server: ServerConfig{
-			Port: getEnv("SERVER_PORT", "8080"),
+			Port:    getEnv("SERVER_PORT", "8080"),
+			BaseURL: getEnv("BASE_URL", "http://localhost:8080"),
 		},
 		Database: DatabaseConfig{
 			Host:     getEnv("DB_HOST", "localhost"),

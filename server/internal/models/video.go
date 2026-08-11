@@ -9,6 +9,8 @@ import (
 type Video struct {
 	ID          uint           `gorm:"primaryKey" json:"id"`
 	UserID      uint           `gorm:"index;not null" json:"user_id"`
+	TagID       uint           `gorm:"index;not null;default:0" json:"tag_id"`
+	Tag         Tags           `gorm:"-" json:"tag,omitempty"`
 	Title       string         `gorm:"size:200;not null" json:"title"`
 	Description string         `gorm:"size:1000" json:"description"`
 	FileName    string         `gorm:"size:255;not null" json:"file_name"`

@@ -32,16 +32,27 @@ var allowedMimeTypes = map[string]bool{
 
 type VideoService struct {
 	videoRepo *repository.VideoRepository
+	tagsRepo  *repository.TagsRepository
 }
 
 func NewVideoService() *VideoService {
 	return &VideoService{
 		videoRepo: repository.NewVideoRepository(),
+		tagsRepo:  repository.NewTagsRepository(),
 	}
 }
 
 // Upload 上传视频
-func (s *VideoService) Upload(userID uint, title, description string, file *multipart.FileHeader) (*dto.UploadVideoResponse, error) {
+func (s *VideoService) Upload(userID uint, title, description, tagName string, file *multipart.FileHeader) (*dto.UploadVideoResponse, error) {
+	// 校验标签
+	tag, err := s.tagsRepo.FindByTagName(tagName)
+	if err != nil {
+		return nil, fmt.Errorf("标签不存在: %s", tagName)
+	}
+	if tag.Status != 1 {
+		return nil, fmt.Errorf("标签已禁用: %s", tagName)
+	}
+
 	// 校验文件类型
 	mimeType := file.Header.Get("Content-Type")
 	if !allowedMimeTypes[mimeType] {
@@ -104,6 +115,7 @@ func (s *VideoService) Upload(userID uint, title, description string, file *mult
 	// 入库
 	video := &model.Video{
 		UserID:      userID,
+		TagID:       tag.ID,
 		Title:       title,
 		Description: description,
 		FileName:    file.Filename,
@@ -120,11 +132,12 @@ func (s *VideoService) Upload(userID uint, title, description string, file *mult
 		return nil, fmt.Errorf("视频信息入库失败")
 	}
 
-	logger.Info("视频上传成功", "video_id", video.ID, "user_id", userID, "title", title)
+	logger.Info("视频上传成功", "video_id", video.ID, "user_id", userID, "title", title, "tag", tag.TagName)
 
 	return &dto.UploadVideoResponse{
 		ID:          video.ID,
 		UserID:      video.UserID,
+		TagName:     tag.TagName,
 		Title:       video.Title,
 		Description: video.Description,
 		FileName:    video.FileName,
@@ -138,4 +151,60 @@ func (s *VideoService) Upload(userID uint, title, description string, file *mult
 		CreatedAt:   video.CreatedAt.Format("2006-01-02 15:04:05"),
 		UpdatedAt:   video.UpdatedAt.Format("2006-01-02 15:04:05"),
 	}, nil
+}
+
+// GetHotList 获取热门视频列表
+func (s *VideoService) GetHotList(limit int) ([]dto.VideoListItem, error) {
+	if limit <= 0 {
+		limit = 10
+	}
+
+	videos, err := s.videoRepo.FindHot(limit)
+	if err != nil {
+		return nil, fmt.Errorf("获取热门视频失败")
+	}
+
+	// 收集所有 tag_id，批量查询标签
+	tagIDs := make(map[uint]string)
+	for _, v := range videos {
+		if v.TagID > 0 {
+			tagIDs[v.TagID] = ""
+		}
+	}
+
+	// 批量填充标签名
+	if len(tagIDs) > 0 {
+		tags, err := s.tagsRepo.FindAllEnabled()
+		if err == nil {
+			for _, t := range tags {
+				if _, ok := tagIDs[t.ID]; ok {
+					tagIDs[t.ID] = t.TagName
+				}
+			}
+		}
+	}
+
+	list := make([]dto.VideoListItem, 0, len(videos))
+	baseURL := strings.TrimRight(config.AppConfig.Server.BaseURL, "/")
+
+	for _, v := range videos {
+		tagName := tagIDs[v.TagID]
+		item := dto.VideoListItem{
+			ID:          v.ID,
+			Title:       v.Title,
+			Description: v.Description,
+			FileURL:     fmt.Sprintf("%s/uploads/%s", baseURL, v.FilePath),
+			FileName:    v.FileName,
+			FileSize:    v.FileSize,
+			MimeType:    v.MimeType,
+			Duration:    v.Duration,
+			Width:       v.Width,
+			Height:      v.Height,
+			TagName:     tagName,
+			CreatedAt:   v.CreatedAt.Format("2006-01-02 15:04:05"),
+		}
+		list = append(list, item)
+	}
+
+	return list, nil
 }

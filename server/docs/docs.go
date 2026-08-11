@@ -144,6 +144,28 @@ const docTemplate = `{
                 }
             }
         },
+        "/feed/hot": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "热门数据推送（默认一次查询10条返回）",
+                "tags": [
+                    "视频推送"
+                ],
+                "summary": "热门数据推送",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_test-aa-utl_Spire_internal_utils.Response"
+                        }
+                    }
+                }
+            }
+        },
         "/logout": {
             "post": {
                 "security": [
@@ -227,6 +249,13 @@ const docTemplate = `{
                         "description": "视频描述",
                         "name": "description",
                         "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "视频标签",
+                        "name": "tag",
+                        "in": "formData",
+                        "required": true
                     }
                 ],
                 "responses": {

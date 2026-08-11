@@ -99,6 +99,19 @@ paths:
       summary: 用户注册
       tags:
       - 认证
+  /feed/hot:
+    post:
+      description: 热门数据推送（默认一次查询10条返回）
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_test-aa-utl_Spire_internal_utils.Response'
+      security:
+      - BearerAuth: []
+      summary: 热门数据推送
+      tags:
+      - 视频推送
   /logout:
     post:
       description: 用户登出
@@ -145,6 +158,11 @@ paths:
       - description: 视频描述
         in: formData
         name: description
+        type: string
+      - description: 视频标签
+        in: formData
+        name: tag
+        required: true
         type: string
       produces:
       - application/json

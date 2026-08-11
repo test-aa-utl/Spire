@@ -42,7 +42,7 @@ func InitMySQL() {
 	}
 
 	// 自动迁移
-	err = DB.AutoMigrate(&model.User{}, &model.Video{})
+	err = DB.AutoMigrate(&model.User{}, &model.Tags{}, &model.Video{})
 	if err != nil {
 		logger.Error("数据库迁移失败，服务将继续运行，但数据库功能不可用", "error", err)
 		DB = nil
