@@ -2,17 +2,41 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug Server",
+            "name": "Debug Auth (auth :8081)",
             "type": "go",
             "request": "launch",
             "mode": "debug",
-            "program": "${workspaceFolder}/server/cmd/server/main.go",
-            "cwd": "${workspaceFolder}/server",
-            "output": "${workspaceFolder}/server/build/__debug_bin.exe",
+            "program": "${workspaceFolder}/server/services/auth/main.go",
+            "cwd": "${workspaceFolder}/server/services/auth",
+            "output": "${workspaceFolder}/server/services/auth/build/__debug_auth.exe",
             "env": {},
             "args": [],
             "showLog": true,
-            "preLaunchTask": "Generate Swagger Docs"
+            "preLaunchTask": "Generate Swagger Docs (auth)"
+        },
+        {
+            "name": "Debug Push (push :8082)",
+            "type": "go",
+            "request": "launch",
+            "mode": "debug",
+            "program": "${workspaceFolder}/server/services/push/main.go",
+            "cwd": "${workspaceFolder}/server/services/push",
+            "output": "${workspaceFolder}/server/services/push/build/__debug_push.exe",
+            "env": {},
+            "args": [],
+            "showLog": true
+        },
+        {
+            "name": "Debug File (file :8083)",
+            "type": "go",
+            "request": "launch",
+            "mode": "debug",
+            "program": "${workspaceFolder}/server/services/file/main.go",
+            "cwd": "${workspaceFolder}/server/services/file",
+            "output": "${workspaceFolder}/server/services/file/build/__debug_file.exe",
+            "env": {},
+            "args": [],
+            "showLog": true
         }
     ]
 }

@@ -2,7 +2,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Generate Swagger Docs",
+            "label": "Generate Swagger Docs (auth)",
             "type": "shell",
             "command": "swag",
             "args": [
@@ -15,7 +15,7 @@
                 "docs"
             ],
             "options": {
-                "cwd": "${workspaceFolder}/server"
+                "cwd": "${workspaceFolder}/server/services/auth"
             },
             "presentation": {
                 "reveal": "silent",

@@ -1,0 +1,147 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: h_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-admin123@91666}
+      MYSQL_DATABASE: ${DB_NAME:-bil_little}
+      TZ: Asia/Shanghai
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - h-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: h_redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    networks:
+      - h-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth:
+    build:
+      context: ../services/auth
+      dockerfile: Dockerfile
+    container_name: h_auth
+    restart: unless-stopped
+    ports:
+      - "${AUTH_PORT:-8081}:8081"
+    environment:
+      SERVER_PORT: "8081"
+      BASE_URL: http://localhost:8081
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-admin123@91666}
+      DB_NAME: ${DB_NAME:-bil_little}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_DB: ${REDIS_DB:-0}
+      JWT_SECRET: ${JWT_SECRET:-default-secret}
+      ACCESS_TOKEN_EXPIRE: ${ACCESS_TOKEN_EXPIRE:-15}
+      REFRESH_TOKEN_EXPIRE: ${REFRESH_TOKEN_EXPIRE:-720}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: logs
+      LOG_MAX_AGE: ${LOG_MAX_AGE:-30}
+      UPLOAD_DIR: uploads
+      UPLOAD_MAX_SIZE: ${UPLOAD_MAX_SIZE:-500}
+    volumes:
+      - server_storage:/app/uploads
+      - auth_logs:/app/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - h-net
+
+  push:
+    build:
+      context: ../services/push
+      dockerfile: Dockerfile
+    container_name: h_push
+    restart: unless-stopped
+    ports:
+      - "${PUSH_PORT:-8082}:8082"
+    environment:
+      SERVER_PORT: "8082"
+      BASE_URL: http://localhost:8082
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-admin123@91666}
+      DB_NAME: ${DB_NAME:-bil_little}
+      JWT_SECRET: ${JWT_SECRET:-default-secret}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: logs
+      LOG_MAX_AGE: ${LOG_MAX_AGE:-30}
+      UPLOAD_DIR: uploads
+      UPLOAD_MAX_SIZE: ${UPLOAD_MAX_SIZE:-500}
+    volumes:
+      - push_logs:/app/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - h-net
+
+  file:
+    build:
+      context: ../services/file
+      dockerfile: Dockerfile
+    container_name: h_file
+    restart: unless-stopped
+    ports:
+      - "${FILE_PORT:-8083}:8083"
+    environment:
+      SERVER_PORT: "8083"
+      BASE_URL: http://localhost:8083
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-admin123@91666}
+      DB_NAME: ${DB_NAME:-bil_little}
+      JWT_SECRET: ${JWT_SECRET:-default-secret}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: logs
+      LOG_MAX_AGE: ${LOG_MAX_AGE:-30}
+      UPLOAD_DIR: uploads
+      UPLOAD_MAX_SIZE: ${UPLOAD_MAX_SIZE:-500}
+    volumes:
+      - server_storage:/app/uploads
+      - file_logs:/app/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - h-net
+
+volumes:
+  mysql_data:
+  server_storage:
+  auth_logs:
+  push_logs:
+  file_logs:
+
+networks:
+  h-net:
+    driver: bridge
